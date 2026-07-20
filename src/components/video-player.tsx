@@ -891,12 +891,6 @@ export function VideoPlayer({
                     }
                 }}
                 className="absolute inset-0 w-full h-full [&:fullscreen]:w-screen [&:fullscreen]:h-screen"
-                frameBorder="0"
-                allowFullScreen
-                // @ts-ignore — vendor prefixes not in React's type defs
-                webkitallowfullscreen="true"
-                // @ts-ignore
-                mozallowfullscreen="true"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; web-share; fullscreen *"
                 loading="eager"
                 referrerPolicy="no-referrer-when-downgrade"
