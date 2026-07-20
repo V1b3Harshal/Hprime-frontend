@@ -22,20 +22,50 @@ interface MediaModalContextType {
 
 const MediaModalContext = createContext<MediaModalContextType | undefined>(undefined)
 
-function MediaModalProviderInner({ children }: { children: ReactNode }) {
+function DeepLinkSync({ openModal }: { openModal: (id: number, type: "movie" | "tv") => void }) {
+    const searchParams = useSearchParams()
+
+    useEffect(() => {
+        if (!searchParams) return
+        
+        const sParam = searchParams.get("s")
+        if (sParam) {
+            const decoded = decodeShareToken(sParam)
+            if (decoded) {
+                const timer = setTimeout(() => {
+                    openModal(decoded.id, decoded.type)
+                }, 100)
+                return () => clearTimeout(timer)
+            }
+        }
+
+        const mediaIdParam = searchParams.get("mediaId")
+        const mediaTypeParam = searchParams.get("type")
+        
+        if (mediaIdParam && (mediaTypeParam === "movie" || mediaTypeParam === "tv")) {
+            const parsedId = parseInt(mediaIdParam, 10)
+            if (!isNaN(parsedId)) {
+                const timer = setTimeout(() => {
+                    openModal(parsedId, mediaTypeParam)
+                }, 100)
+                return () => clearTimeout(timer)
+            }
+        }
+    }, [searchParams, openModal])
+
+    return null
+}
+
+export function MediaModalProvider({ children }: { children: ReactNode }) {
     const { activePanel, openPanel, closePanel } = usePanel()
     const isOpen = activePanel === 'media-detail'
     const [mediaId, setMediaId] = useState<number | null>(null)
     const [mediaType, setMediaType] = useState<"movie" | "tv" | null>(null)
     const [initialData, setInitialData] = useState<MediaItemDetail | null>(null)
-    
-    const searchParams = useSearchParams()
-    
-    // Track which row is expanded inline
     const [activeRowId, setActiveRowId] = useState<string | null>(null)
 
     const openModal = (id: number, type: "movie" | "tv", data?: MediaItemDetail | null) => {
-        setActiveRowId(null) // Close any open inline expansion
+        setActiveRowId(null)
         setMediaId(id)
         setMediaType(type)
         setInitialData(data || null)
@@ -46,7 +76,6 @@ function MediaModalProviderInner({ children }: { children: ReactNode }) {
         if (isOpen) closePanel()
         setInitialData(null)
         
-        // Clean URL parameters from SPA window state on modal close
         if (typeof window !== 'undefined') {
             const params = new URLSearchParams(window.location.search)
             params.delete("mediaId")
@@ -72,43 +101,11 @@ function MediaModalProviderInner({ children }: { children: ReactNode }) {
         setInitialData(null)
     }
 
-    // Automatically close inline expansion if modal opens
     useEffect(() => {
         if (isOpen) {
             setActiveRowId(null)
         }
     }, [isOpen])
-
-    // Read query parameters on mount or parameter changes to auto-open modal (Deep Linking Support)
-    useEffect(() => {
-        if (!searchParams) return
-        
-        // 1. Prioritize dynamic obfuscated tokens (e.g. ?s=xyz)
-        const sParam = searchParams.get("s")
-        if (sParam) {
-            const decoded = decodeShareToken(sParam)
-            if (decoded) {
-                const timer = setTimeout(() => {
-                    openModal(decoded.id, decoded.type)
-                }, 100)
-                return () => clearTimeout(timer)
-            }
-        }
-
-        // 2. Fallback to legacy plain text params (e.g. ?mediaId=123&type=movie)
-        const mediaIdParam = searchParams.get("mediaId")
-        const mediaTypeParam = searchParams.get("type")
-        
-        if (mediaIdParam && (mediaTypeParam === "movie" || mediaTypeParam === "tv")) {
-            const parsedId = parseInt(mediaIdParam, 10)
-            if (!isNaN(parsedId)) {
-                const timer = setTimeout(() => {
-                    openModal(parsedId, mediaTypeParam)
-                }, 100)
-                return () => clearTimeout(timer)
-            }
-        }
-    }, [searchParams])
 
     return (
         <MediaModalContext.Provider value={{ 
@@ -122,6 +119,9 @@ function MediaModalProviderInner({ children }: { children: ReactNode }) {
             openExpansion,
             closeExpansion
         }}>
+            <Suspense fallback={null}>
+                <DeepLinkSync openModal={openModal} />
+            </Suspense>
             {children}
             <MediaDetailModal
                 isOpen={isOpen}
@@ -131,14 +131,6 @@ function MediaModalProviderInner({ children }: { children: ReactNode }) {
                 initialData={initialData}
             />
         </MediaModalContext.Provider>
-    )
-}
-
-export function MediaModalProvider({ children }: { children: ReactNode }) {
-    return (
-        <Suspense fallback={null}>
-            <MediaModalProviderInner>{children}</MediaModalProviderInner>
-        </Suspense>
     )
 }
 

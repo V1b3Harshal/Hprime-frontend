@@ -8,6 +8,16 @@ import { rootRoute } from './routes/__root'
 import { indexRoute } from './routes/index'
 import { authCallbackRoute } from './routes/auth.callback'
 
+// Global Error & Freeze Diagnostics
+if (typeof window !== 'undefined') {
+  window.addEventListener('error', (event) => {
+    console.error('🚨 [HPRIME CLIENT ERROR]:', event.error || event.message)
+  })
+  window.addEventListener('unhandledrejection', (event) => {
+    console.error('🚨 [UNHANDLED REJECTION]:', event.reason)
+  })
+}
+
 // 1. Create Route Tree
 const routeTree = rootRoute.addChildren([indexRoute, authCallbackRoute])
 
