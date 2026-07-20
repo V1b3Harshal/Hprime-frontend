@@ -4,6 +4,7 @@ import { onMessage } from "firebase/messaging"
 import { api } from "@/lib/api"
 import { useAuth } from "@/components/auth-provider"
 import { notificationEmitter, type NotificationType } from "@/lib/notification-store"
+import { supabase } from "@/lib/supabase"
 
 export function useNotifications() {
   const { user } = useAuth()
@@ -33,22 +34,14 @@ export function useNotifications() {
 
     setupNotifications()
 
-    const setupRealtimeNotifications = async () => {
-      const { supabase } = await import("@/lib/supabase")
-      const channel = supabase.channel('global-notifications')
-      channel.on('broadcast', { event: 'admin-broadcast' }, (payload) => {
-        const data = payload.payload;
-        if (data.topic === 'single' && data.userId !== user.id) return;
-        const id = data.id || Math.random().toString(36).substring(2, 9)
-        notificationEmitter.emit(id, data.title || "HPRIME ALERT", data.body || "", data.type || "info")
-      }).subscribe()
-      
-      return () => {
-        supabase.removeChannel(channel)
-      }
-    }
-    
-    const cleanupPromise = setupRealtimeNotifications()
+    // Synchronous Supabase Realtime Channel Subscription with Instant Cleanup
+    const channel = supabase.channel('global-notifications')
+    channel.on('broadcast', { event: 'admin-broadcast' }, (payload) => {
+      const data = payload.payload;
+      if (data.topic === 'single' && data.userId !== user.id) return;
+      const id = data.id || Math.random().toString(36).substring(2, 9)
+      notificationEmitter.emit(id, data.title || "HPRIME ALERT", data.body || "", data.type || "info")
+    }).subscribe()
 
     let unsubscribeFcm: (() => void) | undefined
     if (messaging) {
@@ -66,7 +59,7 @@ export function useNotifications() {
     
     return () => {
       if (unsubscribeFcm) unsubscribeFcm()
-      cleanupPromise.then(cleanup => cleanup && cleanup())
+      supabase.removeChannel(channel)
     }
   }, [user])
 
