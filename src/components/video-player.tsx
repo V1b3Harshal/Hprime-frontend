@@ -719,25 +719,59 @@ export function VideoPlayer({
                     console.warn("Failed to start tracking session:", sessErr);
                 }
 
-                // 3. Generate direct provider embed URL
+                // 3. Generate direct provider embed URL matching exact Next.js player options
+                const cb = Math.floor(Math.random() * 10000000);
                 const isTv = type === 'tv';
                 const s = season || 1;
                 const e = episode || 1;
                 const p = (provider || 'peachify').toLowerCase();
 
-                let streamUrl = `https://peachify.top/embed/${isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`}`;
-                if (p.includes('vidlink')) {
-                    streamUrl = `https://vidlink.pro/${isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`}`;
+                let streamUrl = '';
+
+                if (p.includes('peachify')) {
+                    const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
+                    streamUrl = `https://peachify.top${embedPath}?cb=${cb}&autoPlay=true&accent=e50914&cast=hide&pip=hide`;
+                    if (initialProgress > 0) {
+                        streamUrl += `&startAt=${initialProgress}&progress=${initialProgress}`;
+                    }
+                } else if (p.includes('vidlink')) {
+                    const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
+                    streamUrl = `https://vidlink.pro${embedPath}?cb=${cb}&autoplay=true&primaryColor=e50914&secondaryColor=170000&iconColor=e50914&icons=default&title=false&poster=true&player=jw`;
+                    if (isTv) streamUrl += `&nextbutton=true`;
+                    if (initialProgress > 0) streamUrl += `&startAt=${initialProgress}`;
                 } else if (p.includes('vidsrc.pro') || p.includes('vidsrcpro')) {
-                    streamUrl = `https://vidsrc.pro/embed/${isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`}`;
+                    const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
+                    streamUrl = `https://vidsrc.pro${embedPath}?cb=${cb}`;
                 } else if (p.includes('vidsrc')) {
-                    streamUrl = isTv ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${e}` : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`;
+                    const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}-${e}` : `/embed/movie/${tmdbId}`;
+                    streamUrl = `https://vidsrc-embed.ru${embedPath}?cb=${cb}&autoplay=1`;
+                    if (isTv) streamUrl += `&autonext=1`;
                 } else if (p.includes('autoembed')) {
-                    streamUrl = `https://player.autoembed.cc/embed/${isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`}`;
+                    const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
+                    streamUrl = `https://player.autoembed.cc${embedPath}?cb=${cb}`;
                 } else if (p.includes('embedmaster')) {
-                    streamUrl = `https://embedmaster.top/embed/${isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`}`;
+                    const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
+                    streamUrl = `https://embedmaster.link${embedPath}?cb=${cb}`;
+                } else if (p.includes('vidking')) {
+                    const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
+                    streamUrl = `https://www.vidking.net${embedPath}?cb=${cb}&autoPlay=true&color=e50914`;
+                    if (isTv) streamUrl += `&nextEpisode=true&episodeSelector=true`;
+                    if (initialProgress > 0) streamUrl += `&progress=${initialProgress}`;
+                } else if (p.includes('videasy')) {
+                    const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
+                    streamUrl = `https://player.videasy.net${embedPath}?cb=${cb}&color=e50914&overlay=true`;
+                    if (isTv) streamUrl += `&nextEpisode=true&episodeSelector=true&autoplayNextEpisode=true`;
+                    if (initialProgress > 0) streamUrl += `&progress=${initialProgress}`;
+                } else if (p.includes('vidnest')) {
+                    const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
+                    streamUrl = `https://vidnest.fun${embedPath}?cb=${cb}`;
+                    if (initialProgress > 0) streamUrl += `&startAt=${initialProgress}&progress=${initialProgress}`;
                 } else if (p.includes('smashy')) {
-                    streamUrl = isTv ? `https://player.smashy.stream/tv/${tmdbId}?s=${s}&e=${e}` : `https://player.smashy.stream/movie/${tmdbId}`;
+                    const embedPath = isTv ? `/tv/${tmdbId}?s=${s}&e=${e}` : `/movie/${tmdbId}`;
+                    streamUrl = `https://player.smashy.stream${embedPath}?cb=${cb}`;
+                } else {
+                    const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
+                    streamUrl = `https://peachify.top${embedPath}?cb=${cb}&autoPlay=true&accent=e50914&cast=hide&pip=hide`;
                 }
 
                 setEmbedUrl(streamUrl);
@@ -871,7 +905,7 @@ export function VideoPlayer({
     if (!embedUrl) return null;
 
     return (
-        <div className="group relative aspect-video w-full rounded-lg bg-black border border-white/10 shadow-2xl [&:fullscreen]:rounded-none [&:fullscreen]:border-0">
+        <div className="group relative aspect-video w-full rounded-lg bg-black border border-white/10 shadow-2xl transform-gpu [&:fullscreen]:rounded-none [&:fullscreen]:border-0">
             <iframe
                 ref={iframeRef}
                 key={`${refreshKey}-${provider}`}

@@ -707,7 +707,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                 // ── Player Mode (Rendered Inline in Same Panel Container) ──
                 <div className="w-full h-full flex flex-col bg-black relative">
                     {/* Unified Header / Action Toolbar */}
-                    <div className="w-full flex items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-8 border-b border-white/10 bg-[#0a0a0a]/90 backdrop-blur-md relative z-[100] shrink-0">
+                    <div className="w-full flex items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-8 border-b border-white/10 bg-[#0a0a0a] relative z-[100] shrink-0">
                         {/* Left Side: Back button + Divider + Provider Selector + Fix Stream */}
                         <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
                             <BackButton 
