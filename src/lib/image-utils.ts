@@ -26,8 +26,8 @@ export function getTmdbImage(path: string | null | undefined, size: string = 'w5
  * Resolves avatar image URLs securely, transforming external ImageKit absolute URLs 
  * into local proxy rewrites to prevent exposing third-party domains in the DOM.
  */
-export function getAvatarUrl(url: string | null | undefined): string {
-    if (!url) return "";
+export function getAvatarUrl(url: string | null | undefined): string | undefined {
+    if (!url) return undefined;
     
     if (url.includes("ik.imagekit.io/tbw5e1rlh/user_avatars/")) {
         return url.replace("https://ik.imagekit.io/tbw5e1rlh/user_avatars/", "/user_avatars/");

@@ -48,9 +48,18 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
         } catch { /* ignore */ }
     }, [])
 
+    const userId = user?.id
+    const isFetchingRef = useRef(false)
+    const lastFetchErrorTimeRef = useRef(0)
+
     const fetchNotifications = useCallback(async () => {
+        if (isFetchingRef.current || (Date.now() - lastFetchErrorTimeRef.current < 10000)) {
+            setLoading(false)
+            return
+        }
+        isFetchingRef.current = true
         try {
-            const endpoint = user ? '/v1/notifications/me' : '/v1/notifications/public'
+            const endpoint = userId ? '/v1/notifications/me' : '/v1/notifications/public'
             const response = await api.get(`${endpoint}?limit=12`)
             if (response.data.success) {
                 const data = response.data.data || []
@@ -59,8 +68,14 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
                 const savedSet = savedStr ? new Set<string>(JSON.parse(savedStr)) : new Set<string>()
                 setUnreadCount(data.filter((n: Notification) => !savedSet.has(n.id)).length)
             }
-        } catch (err) { console.error(err) } finally { setLoading(false) }
-    }, [user])
+        } catch (err) {
+            lastFetchErrorTimeRef.current = Date.now()
+            console.error(err)
+        } finally {
+            isFetchingRef.current = false
+            setLoading(false)
+        }
+    }, [userId])
 
     useEffect(() => {
         fetchNotifications()

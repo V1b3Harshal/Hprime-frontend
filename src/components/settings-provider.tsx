@@ -71,11 +71,22 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         }
     }, [])
 
+    const userId = user?.id
+    const isFetchingRef = useRef(false)
+    const lastFetchErrorTimeRef = useRef(0)
+
     const fetchSettings = useCallback(async () => {
-        if (!user) {
+        if (!userId) {
             setIsLoading(false)
             return
         }
+
+        if (isFetchingRef.current || (Date.now() - lastFetchErrorTimeRef.current < 10000)) {
+            setIsLoading(false)
+            return
+        }
+
+        isFetchingRef.current = true
         setIsLoading(true)
         try {
             const profileRes = await api.get('/v1/user/profile')
@@ -113,21 +124,23 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
                 }
             }
         } catch (e: unknown) {
+            lastFetchErrorTimeRef.current = Date.now()
             console.error("Failed to fetch settings:", e)
         } finally {
+            isFetchingRef.current = false
             setIsLoading(false)
         }
-    }, [user])
+    }, [userId, user])
 
     useEffect(() => {
-        if (user) {
-            setDisplayName(user.user_metadata?.display_name || "")
-            setAvatar(user.user_metadata?.avatar || null)
+        if (userId) {
+            setDisplayName(user?.user_metadata?.display_name || "")
+            setAvatar(user?.user_metadata?.avatar || null)
             fetchSettings()
         } else {
             setIsLoading(false)
         }
-    }, [user, fetchSettings])
+    }, [userId, fetchSettings, user])
 
     return (
         <SettingsContext.Provider value={{
