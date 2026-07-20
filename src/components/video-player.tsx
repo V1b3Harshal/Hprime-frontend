@@ -360,14 +360,26 @@ export function VideoPlayer({
         return () => {
             window.removeEventListener('message', handleMessage);
 
-            // Final Unmount sync using state references
+            // Resilient 2026 Unmount tracking fallback using navigator.sendBeacon
             const { sessionId: finalSession, currentTime: finalTime, duration: finalDur } = stateRef.current;
             if (finalSession && finalTime > 0) {
-                console.log(`Syncing final session progress on unmount: Session ${finalSession}, Time ${finalTime}/${finalDur}`);
-                api.put(`/v1/user/session/${finalSession}/progress`, {
+                const payload = JSON.stringify({
                     currentTime: Math.floor(finalTime),
                     totalDuration: Math.floor(finalDur)
-                }).catch(err => console.warn("Failed to sync final progress on unmount:", err));
+                });
+
+                const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+                const endpointUrl = `${apiBase}/v1/user/session/${finalSession}/progress`;
+
+                if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+                    const blob = new Blob([payload], { type: 'application/json' });
+                    navigator.sendBeacon(endpointUrl, blob);
+                } else {
+                    api.put(`/v1/user/session/${finalSession}/progress`, {
+                        currentTime: Math.floor(finalTime),
+                        totalDuration: Math.floor(finalDur)
+                    }).catch(err => console.warn("Failed to sync final progress on unmount:", err));
+                }
             }
         };
     }, [season, episode, onEpisodeChange, tmdbId, type, provider, mediaTitle]);
