@@ -774,7 +774,41 @@ export function VideoPlayer({
                     streamUrl = `https://peachify.top${embedPath}?cb=${cb}&autoPlay=true&accent=e50914&cast=hide&pip=hide`;
                 }
 
-                setEmbedUrl(streamUrl);
+                // Generate SAMEORIGIN Blob Shield matching exact Next.js player architecture
+                const htmlShield = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Player</title>
+  <style>
+    body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+    iframe { border: 0; width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
+  </style>
+</head>
+<body>
+  <iframe 
+    id="inner-player"
+    src="${streamUrl}" 
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; web-share; fullscreen *"
+    allowfullscreen
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+  <script>
+    window.addEventListener('message', (event) => {
+      window.parent.postMessage({
+        source: 'hprime_player_shield',
+        origin: event.origin,
+        data: event.data
+      }, '*');
+    });
+  </script>
+</body>
+</html>`;
+
+                const blob = new Blob([htmlShield], { type: 'text/html' });
+                const shieldBlobUrl = URL.createObjectURL(blob);
+                setEmbedUrl(shieldBlobUrl);
             } catch (err: unknown) {
                 console.error("Failed to fetch stream:", err)
                  
