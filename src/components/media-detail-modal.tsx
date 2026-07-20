@@ -1405,20 +1405,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                     </div>
                                 )}
 
-                                {/* Bottom Section: More Like This Recommendations */}
-                                {recommendationsOrSimilar.length > 0 && (
-                                    <div className="mt-4 w-full shrink-0 z-20">
-                                        <div className="-mx-4 sm:-mx-8 md:-mx-[5vw]">
-                                            <SwiperRow
-                                                title="🔥 More Like This"
-                                                items={recommendationsOrSimilar}
-                                                type={mediaType || "movie"}
-                                                limit={20}
-                                                noPadding={true}
-                                            />
-                                        </div>
-                                    </div>
-                                )}
+
                             </div>
                         </div>
                     )}
