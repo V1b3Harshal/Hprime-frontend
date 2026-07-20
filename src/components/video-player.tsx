@@ -722,22 +722,28 @@ export function VideoPlayer({
                     console.warn("Failed to start tracking session:", sessErr);
                 }
 
-                // 3. Request signed secure token from local API
-                const tokenResp = await api.post('/api/player/token', {
-                    tmdbId,
-                    type,
-                    season,
-                    episode,
-                    provider,
-                    initialProgress
-                });
+                // 3. Generate direct provider embed URL
+                const isTv = type === 'tv';
+                const s = season || 1;
+                const e = episode || 1;
+                const p = (provider || 'peachify').toLowerCase();
 
-                if (tokenResp.data?.success && tokenResp.data?.token) {
-                    const url = `/api/player?token=${tokenResp.data.token}`;
-                    setEmbedUrl(url);
-                } else {
-                    setError(tokenResp.data?.error || "Failed to generate secure player token");
+                let streamUrl = `https://peachify.top/embed/${isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`}`;
+                if (p.includes('vidlink')) {
+                    streamUrl = `https://vidlink.pro/${isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`}`;
+                } else if (p.includes('vidsrc.pro') || p.includes('vidsrcpro')) {
+                    streamUrl = `https://vidsrc.pro/embed/${isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`}`;
+                } else if (p.includes('vidsrc')) {
+                    streamUrl = isTv ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${e}` : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`;
+                } else if (p.includes('autoembed')) {
+                    streamUrl = `https://player.autoembed.cc/embed/${isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`}`;
+                } else if (p.includes('embedmaster')) {
+                    streamUrl = `https://embedmaster.top/embed/${isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`}`;
+                } else if (p.includes('smashy')) {
+                    streamUrl = isTv ? `https://player.smashy.stream/tv/${tmdbId}?s=${s}&e=${e}` : `https://player.smashy.stream/movie/${tmdbId}`;
                 }
+
+                setEmbedUrl(streamUrl);
             } catch (err: unknown) {
                 console.error("Failed to fetch stream:", err)
                  
