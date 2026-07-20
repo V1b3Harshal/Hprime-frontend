@@ -113,18 +113,7 @@ export const AuthModal: React.FC = () => {
   }
 
   const handleGoogleClick = () => {
-    const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-
-    if (googleClientId && window.google?.accounts?.id) {
-      // Try prompt, fallback to standard OAuth if prompt is suppressed or in cooldown
-      window.google.accounts.id.prompt((notification: { isNotDisplayed: () => boolean; isSkippedValue: () => boolean }) => {
-        if (notification.isNotDisplayed() || notification.isSkippedValue()) {
-          fallbackOAuthLogin('google')
-        }
-      })
-    } else {
-      fallbackOAuthLogin('google')
-    }
+    fallbackOAuthLogin('google')
   }
 
   const fallbackOAuthLogin = async (provider: 'google' | 'facebook') => {
