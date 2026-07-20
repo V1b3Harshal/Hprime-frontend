@@ -926,7 +926,6 @@ export function VideoPlayer({
                 }}
                 className="absolute inset-0 w-full h-full [&:fullscreen]:w-screen [&:fullscreen]:h-screen"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; web-share; fullscreen *"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-downloads allow-popups-to-escape-sandbox"
                 loading="eager"
                 referrerPolicy="no-referrer-when-downgrade"
             />
