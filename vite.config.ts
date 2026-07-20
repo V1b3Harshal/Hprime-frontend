@@ -19,7 +19,7 @@ const envVars = {
   NEXT_PUBLIC_CONTENT_WORKER_URL: 'https://content-proxy.v1b3-content.workers.dev',
   NEXT_PUBLIC_SEARCH_WORKER_URL: 'https://smart-search.anne2356.workers.dev',
   NEXT_PUBLIC_POSTHOG_KEY: 'phc_xp58RJGxXnqrC63MwaFsiXGWYfTHTriG4WEzmodqfC5r',
-  NEXT_PUBLIC_POSTHOG_HOST: '/api/p',
+  NEXT_PUBLIC_POSTHOG_HOST: 'https://us.i.posthog.com',
   NEXT_PUBLIC_PEACH_PROXY_URL: 'https://peach-proxy.v1b3-content.workers.dev',
   NEXT_PUBLIC_CF_TURNSTILE_SITE_KEY: '0x4AAAAAADYZkn5H-3MchXFD',
   NEXT_PUBLIC_LANDING_URL: 'http://localhost:4501',
