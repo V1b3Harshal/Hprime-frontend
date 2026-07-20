@@ -1212,9 +1212,9 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                         {isMovie ? (
                                             <Button
                                                 onClick={() => {
-                                                    haptics.soft()
+                                                    haptics.medium()
                                                     if (!user) {
-                                                        openAuthModal("Sign in with Google to start 4K streaming instantly")
+                                                        openAuthModal()
                                                         return
                                                     }
                                                     setIsPlaying(true)
@@ -1241,6 +1241,10 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                             <Button
                                                 onClick={() => {
                                                     haptics.soft()
+                                                    if (!user) {
+                                                        openAuthModal()
+                                                        return
+                                                    }
                                                     if (historyItem && historyItem.season && historyItem.episode) {
                                                         const targetSeason = historyItem.season
                                                         const targetEpisode = historyItem.episode
