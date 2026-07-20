@@ -905,7 +905,7 @@ export function VideoPlayer({
     if (!embedUrl) return null;
 
     return (
-        <div className="group relative aspect-video w-full rounded-lg bg-black border border-white/10 shadow-2xl transform-gpu [&:fullscreen]:rounded-none [&:fullscreen]:border-0">
+        <div className="group relative aspect-video w-full rounded-lg bg-black border border-white/10 shadow-2xl transform-gpu [&:fullscreen]:rounded-none [&:fullscreen]:border-0" style={{ contain: 'strict' }}>
             <iframe
                 ref={iframeRef}
                 key={`${refreshKey}-${provider}`}
@@ -926,6 +926,7 @@ export function VideoPlayer({
                 }}
                 className="absolute inset-0 w-full h-full [&:fullscreen]:w-screen [&:fullscreen]:h-screen"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; web-share; fullscreen *"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-downloads allow-popups-to-escape-sandbox"
                 loading="eager"
                 referrerPolicy="no-referrer-when-downgrade"
             />
