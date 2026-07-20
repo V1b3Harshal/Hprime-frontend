@@ -111,13 +111,26 @@ export function VideoPlayer({
         return embedUrl || "";
     }, [embedUrl]);
 
+    const currentBlobUrlRef = useRef<string | null>(null)
+
     // Listen for Provider Events
     useEffect(() => {
         const handleMessage = (event: MessageEvent) => {
+            if (!event.data) return
+
             // Unwrap forwarded events from the player shield
             const isShielded = event.data?.source === 'hprime_player_shield';
             const origin = isShielded ? event.data.origin : event.origin;
-            const data = isShielded ? event.data.data : event.data;
+            const rawData = isShielded ? event.data.data : event.data;
+
+            if (!origin || !rawData) return
+
+            // Parse JSON ONCE if rawData is a string to prevent CPU frame drops on 60fps timeupdate events
+            let data = rawData;
+            if (typeof rawData === 'string') {
+                if (!rawData.startsWith('{') && !rawData.startsWith('[')) return;
+                try { data = JSON.parse(rawData) } catch { return }
+            }
 
             // Auto-track current playback time/duration in refs for unmount save
             let extractedTime: number | undefined
@@ -127,19 +140,17 @@ export function VideoPlayer({
                 extractedTime = data.data.currentTime
                 extractedDuration = data.data.duration
             } else if (origin && origin.includes('vidking.net')) {
-                let parsed: any = null; try { parsed = typeof data === 'string' ? JSON.parse(data) : data } catch {}
-                if (parsed?.type === 'PLAYER_EVENT' && parsed?.data) {
-                    extractedTime = parsed.data.currentTime
-                    extractedDuration = parsed.data.duration
+                if (data?.type === 'PLAYER_EVENT' && data?.data) {
+                    extractedTime = data.data.currentTime
+                    extractedDuration = data.data.duration
                 }
             } else if (origin === 'https://vidlink.pro' && data?.type === 'PLAYER_EVENT' && data.data) {
                 extractedTime = data.data.currentTime
                 extractedDuration = data.data.duration
             } else if (origin === 'https://player.videasy.net') {
-                let parsed: any = null; try { parsed = typeof data === 'string' ? JSON.parse(data) : data } catch {}
-                if (parsed) {
-                    extractedTime = parsed.timestamp
-                    extractedDuration = parsed.duration
+                if (data) {
+                    extractedTime = data.timestamp
+                    extractedDuration = data.duration
                 }
             } else if (origin === 'https://player.vidzee.wtf' && data?.type === 'PLAYER_EVENT' && data.data) {
                 extractedTime = data.data.currentTime
@@ -148,11 +159,9 @@ export function VideoPlayer({
                 extractedTime = data?.type === 'PLAYER_EVENT' ? data.data?.currentTime : data?.currentTime
                 extractedDuration = data?.type === 'PLAYER_EVENT' ? data.data?.duration : data?.duration
             } else if (origin && origin.includes('vidrock.ru')) {
-                let parsed: any = null;
-                try { parsed = typeof data === 'string' ? JSON.parse(data) : data; } catch {}
-                if (parsed?.type === 'PLAYER_EVENT' && parsed?.data) {
-                    extractedTime = parsed.data.currentTime;
-                    extractedDuration = parsed.data.duration;
+                if (data?.type === 'PLAYER_EVENT' && data?.data) {
+                    extractedTime = data.data.currentTime;
+                    extractedDuration = data.data.duration;
                 }
             }
 
@@ -783,7 +792,7 @@ export function VideoPlayer({
   <title>Player</title>
   <style>
     body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
-    iframe { border: 0; width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
+    iframe { border: 0; width: 100%; height: 100%; position: absolute; top: 0; left: 0; transform: translateZ(0); will-change: transform; }
   </style>
 </head>
 <body>
@@ -806,8 +815,14 @@ export function VideoPlayer({
 </body>
 </html>`;
 
+                if (currentBlobUrlRef.current) {
+                    URL.revokeObjectURL(currentBlobUrlRef.current);
+                    currentBlobUrlRef.current = null;
+                }
+
                 const blob = new Blob([htmlShield], { type: 'text/html' });
                 const shieldBlobUrl = URL.createObjectURL(blob);
+                currentBlobUrlRef.current = shieldBlobUrl;
                 setEmbedUrl(shieldBlobUrl);
             } catch (err: unknown) {
                 console.error("Failed to fetch stream:", err)
