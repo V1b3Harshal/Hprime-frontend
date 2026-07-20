@@ -1405,20 +1405,8 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                     </div>
                                 )}
 
-                                {/* Bottom Section: Continue Watching (Logged In) OR More Like This (Guest / Fallback) */}
-                                {continueWatching && continueWatching.length > 0 ? (
-                                    <div className="mt-4 w-full shrink-0 z-20">
-                                        <div className="-mx-4 sm:-mx-8 md:-mx-[5vw]">
-                                            <SwiperRow
-                                                title="Continue Watching"
-                                                items={continueWatching.map(toSwiperItem)}
-                                                type="all"
-                                                limit={20}
-                                                noPadding={true}
-                                            />
-                                        </div>
-                                    </div>
-                                ) : recommendationsOrSimilar.length > 0 && (
+                                {/* Bottom Section: More Like This Recommendations */}
+                                {recommendationsOrSimilar.length > 0 && (
                                     <div className="mt-4 w-full shrink-0 z-20">
                                         <div className="-mx-4 sm:-mx-8 md:-mx-[5vw]">
                                             <SwiperRow
