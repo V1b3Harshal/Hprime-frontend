@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "@/components/ui/ImageShim"
 import { cn } from "@/lib/utils"
 import { getTmdbImage } from "@/lib/image-utils"
 import { MovieMetadata } from "@/types/movie"
@@ -50,8 +51,8 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
     if (isLoading) {
         return (
             <div
-                className={cn("w-full rounded-[16px] bg-[#1e1e1e] animate-pulse", className)}
-                style={{ aspectRatio: '2/3' }}
+                className={cn("w-full rounded-[16px] sm:rounded-[20px] bg-[#1e1e1e] animate-pulse border border-white/5", className)}
+                style={{ aspectRatio: '2/3', cornerShape: 'squircle' }}
             />
         )
     }
@@ -61,108 +62,37 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
     const posterPath = data.posterPath || data.backdropPath
     const imageUrl = getTmdbImage(posterPath, 'w342')
     const type = data.type || "movie"
-    const id = data.id
 
     const content = (
         <div
             className={cn(
-                "relative w-full aspect-[2/3] transition-all duration-300",
-                isActive ? "ring-2 ring-red-600 ring-offset-2 ring-offset-[#0d0d0d] scale-100" : ""
+                "relative w-full aspect-[2/3] overflow-hidden transition-all duration-300 rounded-[14px] sm:rounded-[18px] md:rounded-[22px] border bg-zinc-900/40",
+                isActive 
+                    ? "ring-2 ring-red-600 ring-offset-2 ring-offset-[#0d0d0d] border-red-600/80 scale-100" 
+                    : "border-white/10 hover:border-white/25 hover:scale-[1.03]"
             )}
+            style={{ cornerShape: 'squircle' }}
         >
-            {/* Mobile SVG Image with Squircle Clip */}
-            <svg viewBox="0 0 120 168" className="block md:hidden w-full h-full select-none pointer-events-none">
-                <defs>
-                    <clipPath id={`clip-mobile-${id}`}>
-                        <path d="M 90.4 0 c 12.77 0 19.15 0 23.51 3.43 a 16 16 0 0 1 2.66 2.66 c 3.43 4.36 3.43 10.74 3.43 23.51 L 120 138.4 c 0 12.77 0 19.15 -3.43 23.51 a 16 16 0 0 1 -2.66 2.66 c -4.36 3.43 -10.74 3.43 -23.51 3.43 L 29.6 168 c -12.77 0 -19.15 0 -23.51 -3.43 a 16 16 0 0 1 -2.66 -2.66 c -3.43 -4.36 -3.43 -10.74 -3.43 -23.51 L 0 29.6 c 0 -12.77 0 -19.15 3.43 -23.51 a 16 16 0 0 1 2.66 -2.66 c 4.36 -3.43 10.74 -3.43 23.51 -3.43 Z" />
-                    </clipPath>
-                </defs>
-                {imageUrl ? (
-                    <image
-                        href={imageUrl}
-                        width="120"
-                        height="168"
-                        preserveAspectRatio="xMidYMid slice"
-                        clipPath={`url(#clip-mobile-${id})`}
-                        className="w-full h-full select-none pointer-events-none"
-                    />
-                ) : (
-                    <rect width="120" height="168" fill="url(#fallback-grad)" clipPath={`url(#clip-mobile-${id})`} />
-                )}
-                <path
-                    fill="none"
-                    stroke={isActive ? "#E50914" : "rgba(255, 255, 255, 0.08)"}
-                    strokeWidth="4" 
-                    d="M 90.4 0 c 12.77 0 19.15 0 23.51 3.43 a 16 16 0 0 1 2.66 2.66 c 3.43 4.36 3.43 10.74 3.43 23.51 L 120 138.4 c 0 12.77 0 19.15 -3.43 23.51 a 16 16 0 0 1 -2.66 2.66 c -4.36 3.43 -10.74 3.43 -23.51 3.43 L 29.6 168 c -12.77 0 -19.15 0 -23.51 -3.43 a 16 16 0 0 1 -2.66 -2.66 c -3.43 -4.36 -3.43 -10.74 -3.43 -23.51 L 0 29.6 c 0 -12.77 0 -19.15 3.43 -23.51 a 16 16 0 0 1 2.66 -2.66 c 4.36 -3.43 10.74 -3.43 23.51 -3.43 Z"
-                    vectorEffect="non-scaling-stroke"
+            {imageUrl ? (
+                <Image
+                    src={imageUrl}
+                    alt={data.title || 'Media Poster'}
+                    fill
+                    className="object-cover w-full h-full select-none pointer-events-none transition-transform duration-500 group-hover/card:scale-105"
+                    sizes="(max-width: 640px) 130px, (max-width: 1024px) 180px, 220px"
+                    priority={priority}
+                    loading={priority ? 'eager' : 'lazy'}
                 />
-            </svg>
-
-            {/* Tablet SVG Image with Squircle Clip */}
-            <svg viewBox="0 0 160 224" className="hidden md:block lg:hidden w-full h-full select-none pointer-events-none">
-                <defs>
-                    <clipPath id={`clip-tablet-${id}`}>
-                        <path d="M 123 0 c 15.96 0 23.94 0 29.38 4.29 a 20 20 0 0 1 3.32 3.32 c 4.29 5.45 4.29 13.42 4.29 29.38 L 160 187 c 0 15.96 0 23.94 -4.29 29.38 a 20 20 0 0 1 -3.32 3.32 c -5.45 4.29 -13.42 4.29 -29.38 4.29 L 37 224 c -15.96 0 -23.94 0 -29.38 -4.29 a 20 20 0 0 1 -3.32 -3.32 c -4.29 -5.45 -4.29 -13.42 -4.29 -29.38 L 0 37 c 0 -15.96 0 -23.94 4.29 -29.38 a 20 20 0 0 1 3.32 -3.32 c 5.45 -4.29 13.42 -4.29 29.38 -4.29 Z" />
-                    </clipPath>
-                </defs>
-                {imageUrl ? (
-                    <image
-                        href={imageUrl}
-                        width="160"
-                        height="224"
-                        preserveAspectRatio="xMidYMid slice"
-                        clipPath={`url(#clip-tablet-${id})`}
-                        className="w-full h-full select-none pointer-events-none"
-                    />
-                ) : (
-                    <rect width="160" height="224" fill="url(#fallback-grad)" clipPath={`url(#clip-tablet-${id})`} />
-                )}
-                <path
-                    fill="none"
-                    stroke={isActive ? "#E50914" : "rgba(255, 255, 255, 0.08)"}
-                    strokeWidth="4" 
-                    d="M 123 0 c 15.96 0 23.94 0 29.38 4.29 a 20 20 0 0 1 3.32 3.32 c 4.29 5.45 4.29 13.42 4.29 29.38 L 160 187 c 0 15.96 0 23.94 -4.29 29.38 a 20 20 0 0 1 -3.32 3.32 c -5.45 4.29 -13.42 4.29 -29.38 4.29 L 37 224 c -15.96 0 -23.94 0 -29.38 -4.29 a 20 20 0 0 1 -3.32 -3.32 c -4.29 -5.45 -4.29 -13.42 -4.29 -29.38 L 0 37 c 0 -15.96 0 -23.94 4.29 -29.38 a 20 20 0 0 1 3.32 -3.32 c 5.45 -4.29 13.42 -4.29 29.38 -4.29 Z"
-                    vectorEffect="non-scaling-stroke"
-                />
-            </svg>
-
-            {/* Desktop SVG Image with Squircle Clip */}
-            <svg viewBox="0 0 200 280" className="hidden lg:block w-full h-full select-none pointer-events-none">
-                <defs>
-                    <linearGradient id="fallback-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#1e1e1e" />
-                        <stop offset="100%" stopColor="#2a2a2a" />
-                    </linearGradient>
-                    <clipPath id={`clip-desktop-${id}`}>
-                        <path d="M 151.9 0 c 20.74 0 31.12 0 38.2 5.58 a 26 26 0 0 1 4.32 4.32 c 5.58 7.08 5.58 17.45 5.58 38.2 L 200 231.9 c 0 20.74 0 31.12 -5.58 38.2 a 26 26 0 0 1 -4.32 4.32 c -7.08 5.58 -17.45 5.58 -38.2 5.58 L 48.1 280 c -20.74 0 -31.12 0 -38.2 -5.58 a 26 26 0 0 1 -4.32 -4.32 c -5.58 -7.08 -5.58 -17.45 -5.58 -38.2 L 0 48.1 c 0 -20.74 0 -31.12 5.58 -38.2 a 26 26 0 0 1 4.32 -4.32 c 7.08 -5.58 17.45 -5.58 38.2 -5.58 Z" />
-                    </clipPath>
-                </defs>
-                {imageUrl ? (
-                    <image
-                        href={imageUrl}
-                        width="200"
-                        height="280"
-                        preserveAspectRatio="xMidYMid slice"
-                        clipPath={`url(#clip-desktop-${id})`}
-                        className="w-full h-full select-none pointer-events-none"
-                    />
-                ) : (
-                    <rect width="200" height="280" fill="url(#fallback-grad)" clipPath={`url(#clip-desktop-${id})`} />
-                )}
-                <path
-                    fill="none"
-                    stroke={isActive ? "#E50914" : "rgba(255, 255, 255, 0.08)"}
-                    strokeWidth="4" 
-                    d="M 151.9 0 c 20.74 0 31.12 0 38.2 5.58 a 26 26 0 0 1 4.32 4.32 c 5.58 7.08 5.58 17.45 5.58 38.2 L 200 231.9 c 0 20.74 0 31.12 -5.58 38.2 a 26 26 0 0 1 -4.32 4.32 c -7.08 5.58 -17.45 5.58 -38.2 5.58 L 48.1 280 c -20.74 0 -31.12 0 -38.2 -5.58 a 26 26 0 0 1 -4.32 -4.32 c -5.58 -7.08 -5.58 -17.45 -5.58 -38.2 L 0 48.1 c 0 -20.74 0 -31.12 5.58 -38.2 a 26 26 0 0 1 4.32 -4.32 c 7.08 -5.58 17.45 -5.58 38.2 -5.58 Z"
-                    vectorEffect="non-scaling-stroke"
-                />
-            </svg>
+            ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-3 bg-gradient-to-br from-zinc-800 to-zinc-950 text-center select-none">
+                    <span className="text-xs sm:text-sm font-semibold text-white/70 line-clamp-3">{data.title}</span>
+                </div>
+            )}
 
             {/* Type Badge Overlay */}
             {(showTypeBadge || type === 'person') && (
                 <div
-                    className="absolute top-3 left-3 px-2 py-0.5 bg-black/60 backdrop-blur-md rounded-md text-[9px] font-black text-white/90 border border-white/10 uppercase tracking-wider"
-                    style={{ zIndex: 10 }}
+                    className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-black/70 backdrop-blur-md rounded-md text-[9px] font-black text-white/90 border border-white/10 uppercase tracking-wider z-10"
                 >
                     {type === 'person' ? 'PERSON' : type === 'tv' ? 'TV' : 'MOVIE'}
                 </div>

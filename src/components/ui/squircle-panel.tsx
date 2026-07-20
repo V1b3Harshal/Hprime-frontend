@@ -1,5 +1,4 @@
 import React from "react"
-import { useSquircle } from "@/lib/squircle"
 import { cn } from "@/lib/utils"
 
 interface SquirclePanelProps {
@@ -18,28 +17,21 @@ export function SquirclePanel({
     children,
     className,
     radius = 32,
-    smoothing = 0.9,
     borderWidth = 1.5,
     borderColor = "rgba(255, 255, 255, 0.08)",
     maskBottom = false,
     glass = false,
-    deps = []
 }: SquirclePanelProps) {
-    const panelRef = useSquircle<HTMLDivElement>({
-        radius,
-        smoothing,
-        border: { width: borderWidth, color: borderColor },
-        deps
-    })
-
     return (
         <div 
-            ref={panelRef}
             className={cn(
-                "absolute inset-0 pointer-events-none z-0 overflow-hidden",
+                "absolute inset-0 pointer-events-none z-0 overflow-hidden transition-all duration-200",
                 className
             )}
             style={{
+                borderRadius: `${radius}px`,
+                cornerShape: 'squircle',
+                border: `${borderWidth}px solid ${borderColor}`,
                 backgroundColor: glass ? "rgba(10, 10, 10, 0.65)" : "#000",
                 backdropFilter: glass ? "blur(20px)" : undefined,
                 WebkitBackdropFilter: glass ? "blur(20px)" : undefined,
