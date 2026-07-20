@@ -1,122 +1,16 @@
-import React, { useEffect, useState, useRef } from 'react'
-import { useAuthModalStore } from '../../stores/useAuthModalStore'
-import { supabase } from '../../lib/supabase'
+"use client"
+
+import { useState } from 'react'
 import { X, Tv, Loader2 } from 'lucide-react'
+import { supabase } from '@/lib/supabase'
+import { useAuthModalStore } from '@/stores/useAuthModalStore'
 
-declare global {
-  interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    google?: any
-  }
-}
-
-async function generateNoncePair() {
-  const rawNonce = crypto.randomUUID()
-  const encoder = new TextEncoder()
-  const data = encoder.encode(rawNonce)
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data)
-  const hashArray = Array.from(new Uint8Array(hashBuffer))
-  const hashedNonce = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('')
-  return { rawNonce, hashedNonce }
-}
-
-export const AuthModal: React.FC = () => {
-  const { isOpen, title, description, closeModal } = useAuthModalStore()
+export function AuthModal() {
+  const { isOpen, closeModal, title, description } = useAuthModalStore()
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
-  const rawNonceRef = useRef<string | null>(null)
-  const googleBtnContainerRef = useRef<HTMLDivElement | null>(null)
 
-  useEffect(() => {
-    if (!isOpen) return
-
-    const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-
-    const initGis = async () => {
-      const { rawNonce, hashedNonce } = await generateNoncePair()
-      rawNonceRef.current = rawNonce
-
-      const setupGis = () => {
-        if (!googleClientId || !window.google?.accounts?.id) return
-
-        try {
-          window.google.accounts.id.initialize({
-            client_id: googleClientId,
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            callback: (response: any) => handleGoogleIdTokenResponse(response, rawNonce),
-            nonce: hashedNonce,
-            auto_select: false,
-            use_fedcm_for_prompt: false, // Disable FedCM to prevent browser cooldown blocks on localhost
-          })
-
-          // Render official Google Sign-In button inside modal container if present
-          if (googleBtnContainerRef.current) {
-            googleBtnContainerRef.current.innerHTML = ''
-            window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
-              theme: 'outline',
-              size: 'large',
-              type: 'standard',
-              shape: 'rectangular',
-              text: 'continue_with',
-              logo_alignment: 'left',
-              width: 360,
-            })
-          }
-        } catch (e) {
-          console.warn('GIS initialization warning:', e)
-        }
-      }
-
-      if (!document.getElementById('google-gis-script')) {
-        const script = document.createElement('script')
-        script.id = 'google-gis-script'
-        script.src = 'https://accounts.google.com/gsi/client'
-        script.async = true
-        script.defer = true
-        script.onload = setupGis
-        document.head.appendChild(script)
-      } else {
-        setupGis()
-      }
-    }
-
-    initGis().catch(console.error)
-  }, [isOpen])
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleGoogleIdTokenResponse = async (response: any, rawNonce: string | null) => {
-    if (!response || !response.credential) return
-    setLoading(true)
-    setErrorMsg(null)
-
-    try {
-      const nonceToUse = rawNonce || rawNonceRef.current || undefined
-
-      const { data, error } = await supabase.auth.signInWithIdToken({
-        provider: 'google',
-        token: response.credential,
-        nonce: nonceToUse,
-      })
-
-      if (error) throw error
-
-      if (data.session) {
-        closeModal()
-      }
-    } catch (err) {
-      console.error('Google One-Tap sign-in error:', err)
-      // Fall back to standard OAuth flow if token verification fails
-      fallbackOAuthLogin('google')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleGoogleClick = () => {
-    fallbackOAuthLogin('google')
-  }
-
-  const fallbackOAuthLogin = async (provider: 'google' | 'facebook') => {
+  const handleOAuthLogin = async (provider: 'google' | 'facebook') => {
     setLoading(true)
     setErrorMsg(null)
     try {
@@ -127,9 +21,10 @@ export const AuthModal: React.FC = () => {
           redirectTo: redirectUrl,
         },
       })
+
       if (error) throw error
     } catch (err) {
-      console.error('OAuth error:', err)
+      console.error('OAuth sign-in error:', err)
       const msg = err instanceof Error ? err.message : 'Sign-in failed.'
       setErrorMsg(msg)
       setLoading(false)
@@ -167,16 +62,10 @@ export const AuthModal: React.FC = () => {
 
         {/* Social Provider Buttons */}
         <div className="space-y-3">
-          {/* Render Google Official GIS Button Container */}
-          <div className="flex w-full justify-center min-h-[44px]">
-            <div ref={googleBtnContainerRef} className="w-full flex justify-center" />
-          </div>
-
-          {/* Backup Custom Google Button (if GIS hasn't rendered) */}
           <button
-            onClick={handleGoogleClick}
+            onClick={() => handleOAuthLogin('google')}
             disabled={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 active:scale-[0.98] disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
           >
             {loading ? (
               <Loader2 className="h-5 w-5 animate-spin text-white" />
@@ -206,9 +95,9 @@ export const AuthModal: React.FC = () => {
           </button>
 
           <button
-            onClick={() => fallbackOAuthLogin('facebook')}
+            onClick={() => handleOAuthLogin('facebook')}
             disabled={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-[#1877F2]/20 px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1877F2]/30 active:scale-[0.98] disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-[#1877F2]/20 px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1877F2]/30 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
           >
             <svg className="h-5 w-5 fill-[#1877F2]" viewBox="0 0 24 24">
               <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
