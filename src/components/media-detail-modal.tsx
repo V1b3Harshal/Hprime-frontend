@@ -1405,6 +1405,39 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                     </div>
                                 )}
 
+                                {/* Bottom Section: Movies Only (Continue Watching or More Like This Recommendations + Zero-Shift Skeleton) */}
+                                {isMovie && (
+                                    <div className="mt-4 w-full shrink-0 z-20">
+                                        <div className="-mx-4 sm:-mx-8 md:-mx-[5vw]">
+                                            {isLoading ? (
+                                                <SwiperRow
+                                                    title="🔥 More Like This"
+                                                    items={[]}
+                                                    type="movie"
+                                                    isLoading={true}
+                                                    noPadding={true}
+                                                />
+                                            ) : user && continueWatching && continueWatching.length > 0 ? (
+                                                <SwiperRow
+                                                    title="Continue Watching"
+                                                    items={continueWatching.map(toSwiperItem)}
+                                                    type="all"
+                                                    limit={20}
+                                                    noPadding={true}
+                                                />
+                                            ) : recommendationsOrSimilar.length > 0 ? (
+                                                <SwiperRow
+                                                    title="🔥 More Like This"
+                                                    items={recommendationsOrSimilar}
+                                                    type="movie"
+                                                    limit={20}
+                                                    noPadding={true}
+                                                />
+                                            ) : null}
+                                        </div>
+                                    </div>
+                                )}
+
 
                             </div>
                         </div>
