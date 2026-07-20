@@ -220,7 +220,7 @@ export function GlobalActivityTracker() {
             window.removeEventListener('resize', detectDevTools)
             document.removeEventListener('visibilitychange', onVisibilityChange)
         }
-    }, [user, pathname, searchParams, loading, sendSyncSession])
+    }, [user?.id, pathname, searchParams, loading, sendSyncSession])
 
     return null // Invisible component
 }

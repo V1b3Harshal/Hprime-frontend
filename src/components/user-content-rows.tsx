@@ -26,7 +26,7 @@ export function UserContentRows() {
     }
     window.addEventListener("focus", handleFocus)
     return () => window.removeEventListener("focus", handleFocus)
-  }, [user, refetch])
+  }, [user?.id, refetch])
 
   const hasCW = user && (loadingCW || continueWatching.length > 0)
   const hasMyList = user && (loadingMyList || myList.length > 0)

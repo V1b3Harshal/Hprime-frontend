@@ -64,7 +64,7 @@ export function GlobalNotificationPrompt() {
             clearTimeout(timer)
             clearInterval(interval)
         }
-    }, [user, isHomePage])
+    }, [user?.id, isHomePage])
 
     const handleDismiss = () => {
         localStorage.setItem('v1b3_notification_dismissed', 'true')
