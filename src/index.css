@@ -1,0 +1,1047 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'NetflixSans';
+  src: url('/fonts/NetflixSans-Light.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'NetflixSans';
+  src: url('/fonts/NetflixSans-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'NetflixSans';
+  src: url('/fonts/NetflixSans-Medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'NetflixSans';
+  src: url('/fonts/NetflixSans-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: 'NetflixSans', var(--font-netflix), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --animate-infinite-ribbon: infinite-ribbon var(--ribbon-duration) linear infinite;
+  --animate-infinite-ribbon-reverse: infinite-ribbon-reverse var(--ribbon-duration) linear infinite;
+  @keyframes infinite-ribbon {
+  0% {
+    transform: translateX(0);
+    }
+  100% {
+    transform: translateX(-100%);
+    }
+  }
+  @keyframes infinite-ribbon-reverse {
+  0% {
+    transform: translateX(-100%);
+    }
+  100% {
+    transform: translateX(0);
+    }
+  }
+}
+
+:root {
+  --radius: 0.25rem;
+
+  /* Netflix Dark Palette (Premium Dark Override) */
+  --background: #000000;
+  --foreground: #FFFFFF;
+
+  --card: #181818;
+  --card-foreground: #FFFFFF;
+
+  --popover: #181818;
+  --popover-foreground: #FFFFFF;
+
+  --primary: #E50914;
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #333333;
+  --secondary-foreground: #FFFFFF;
+
+  --muted: #262626;
+  --muted-foreground: #B3B3B3;
+
+  --accent: #E50914;
+  --accent-foreground: #FFFFFF;
+
+  --destructive: #E50914;
+  --destructive-foreground: #FFFFFF;
+
+  --border: rgba(255, 255, 255, 0.15);
+  --input: #333333;
+  --ring: #E50914;
+
+  --chart-1: #E50914;
+  --chart-2: #B20710;
+  --chart-3: #FFFFFF;
+  --chart-4: #B3B3B3;
+  --chart-5: #333333;
+
+  --sidebar: #141414;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-primary: #E50914;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #262626;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #333333;
+  --sidebar-ring: #E50914;
+
+  --z-header: 100;
+
+  /* Fluid Typography Scale */
+  --text-h1: clamp(2rem, 5vw, 3.5rem);
+  /* 32px -> 56px */
+  --text-h2: clamp(1.5rem, 4vw, 2.25rem);
+  /* 24px -> 36px */
+  --text-h3: clamp(1.25rem, 3vw, 1.75rem);
+  /* 20px -> 28px */
+  --text-h4: clamp(1.125rem, 2vw, 1.5rem);
+  /* 18px -> 24px */
+  --text-body: clamp(0.875rem, 0.5vw + 0.75rem, 1.125rem);
+  /* 14px -> 18px */
+
+  --z-popover: 200;
+  --z-toast: 500;
+  --z-modal: 1000;
+  --z-max: 9999;
+}
+
+@layer base {
+  h1 {
+    @apply text-[length:var(--text-h1)] font-bold;
+  }
+
+  h2 {
+    @apply text-[length:var(--text-h2)] font-semibold;
+  }
+
+  h3 {
+    @apply text-[length:var(--text-h3)] font-medium;
+  }
+
+  h4 {
+    @apply text-[length:var(--text-h4)] font-medium;
+  }
+
+  /* Prevent WebKit autofill from turning inputs grey/yellow */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover, 
+  input:-webkit-autofill:focus, 
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0px 1000px #000000 inset !important;
+    -webkit-text-fill-color: white !important;
+    caret-color: white !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #FFFFFF;
+  --card: #181818;
+  --card-foreground: #FFFFFF;
+  --popover: #181818;
+  --popover-foreground: #FFFFFF;
+  --primary: #E50914;
+  --primary-foreground: #FFFFFF;
+  --secondary: #333333;
+  --secondary-foreground: #FFFFFF;
+  --muted: #262626;
+  --muted-foreground: #B3B3B3;
+  --accent: #E50914;
+  --accent-foreground: #FFFFFF;
+  --destructive: #E50914;
+  --destructive-foreground: #FFFFFF;
+  --border: rgba(255, 255, 255, 0.15);
+  --input: #333333;
+  --ring: #E50914;
+}
+
+* {
+  @apply border-border;
+}
+
+body {
+  @apply bg-background text-foreground font-sans antialiased;
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+/* ========================================
+   SCROLLBAR STYLES - Netflix Theme
+   ======================================== */
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+::-webkit-scrollbar {
+  display: none;
+  width: 0px;
+  background: transparent;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+html,
+body {
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+/* Hide scrollbar utility classes */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ========================================
+   LAYOUT UTILITIES - Netflix Standards
+   ======================================== */
+
+/* Content Page Container - Used across all content routes (browse, tv, movies, search) */
+.content-container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 4vw;
+  /* Base mobile gutter */
+  position: relative;
+  z-index: var(--z-content);
+}
+
+@media (min-width: 1024px) {
+  .content-container {
+    padding: 0 6vw;
+    /* High-end desktop gutter */
+  }
+}
+
+@media (min-width: 1920px) {
+  .content-container {
+    padding: 0 2vw;
+    /* Extreme edge-to-edge reach for 24-inch monitors */
+  }
+}
+
+/* Section spacing utility */
+.section-spacing {
+  margin-top: 3rem;
+  /* 48px - Netflix standard section gap */
+}
+
+/* ========================================
+   GENERAL UTILITIES
+   ======================================== */
+
+/* Smooth scroll behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Accessibility - Focus states */
+*:focus-visible:not(input):not(textarea) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Image optimization */
+img {
+  @apply max-w-full h-auto;
+}
+
+/* Text selection color */
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* ========================================
+   HPRIME CUSTOM TOASTS (Sonner Overrides)
+   ======================================== */
+
+.hprime-toast {
+  @apply !bg-black/80 !backdrop-blur-xl !border !border-white/10 !text-white !rounded-xl !p-4 !shadow-2xl !font-sans !text-[14px] !leading-snug !flex !items-center !gap-3 !w-full !max-w-[380px];
+}
+
+/* Red accents for icons and titles */
+.hprime-toast [data-icon] {
+  @apply !text-[#E50914];
+}
+
+.hprime-toast [data-title] {
+  @apply !font-bold !text-white !mb-0.5;
+}
+
+.hprime-toast [data-description] {
+  @apply !text-white/60;
+}
+
+/* Success special styling */
+.hprime-toast[data-type="success"] {
+  @apply !border-[#E50914]/30;
+}
+
+/* Error special styling */
+.hprime-toast[data-type="error"] {
+  @apply !border-red-600/30;
+}
+
+/* ========================================
+   SKELETON LOADING ANIMATION - Efficient & Lightweight
+   ======================================== */
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 1.5s infinite linear;
+  will-change: transform;
+}
+
+.skeleton-box {
+  position: relative;
+  overflow: hidden;
+  background-color: #262626;
+  /* Use GPU acceleration */
+  transform: translateZ(0);
+}
+
+.skeleton-box::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0.03) 20%,
+      rgba(255, 255, 255, 0.06) 60%,
+      rgba(255, 255, 255, 0));
+  animation: shimmer 1.5s infinite;
+  will-change: transform;
+}
+
+/* ========================================
+   SMOOTH TRANSITIONS
+   ======================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Removed the blanket * transition rule as it causes massive performance/compositing issues on scroll on Safari */
+}
+
+/* Universal Hover Scale */
+.hover-scale {
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
+
+/* ========================================
+   SCROLLING ANIMATIONS (Hero Background)
+   ======================================== */
+
+@keyframes scroll-up {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes scroll-down {
+  0% {
+    transform: translate3d(0, -50%, 0);
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-scroll-up {
+  animation: scroll-up 80s linear infinite;
+  transition: none !important;
+  backface-visibility: hidden;
+  perspective: 1000;
+  transform: translate3d(0, 0, 0);
+}
+
+.animate-scroll-down {
+  animation: scroll-down 80s linear infinite;
+  transition: none !important;
+  backface-visibility: hidden;
+  perspective: 1000;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ========================================
+   TOP 10 TRENDING NUMBERS
+   ======================================== */
+.top-10-number {
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1;
+  color: #000000;
+  -webkit-text-stroke: 1.5px #ffffff;
+  filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+  letter-spacing: 0px;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  display: block;
+}
+
+@media (min-width: 480px) {
+  .top-10-number {
+    font-size: 64px;
+    -webkit-text-stroke: 1.8px #ffffff;
+    filter: drop-shadow(3px 3px 6px rgba(0, 0, 0, 0.5));
+  }
+}
+
+@media (min-width: 768px) {
+  .top-10-number {
+    font-size: 70px;
+    -webkit-text-stroke: 1.8px #ffffff;
+    filter: drop-shadow(3px 3px 6px rgba(0, 0, 0, 0.5));
+    letter-spacing: 1px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .top-10-number {
+    font-size: 84px;
+    -webkit-text-stroke: 2.2px #ffffff;
+    filter: drop-shadow(4px 4px 8px rgba(0, 0, 0, 0.5));
+    letter-spacing: 1.5px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .top-10-number {
+    font-size: 115px;
+  }
+}
+
+/* Netflix Number Shadow/Depth Effect */
+.top-10-number-container {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+}
+
+/* ========================================
+   GEMINI SEARCH BAR EFFECT
+   ======================================== */
+@property --rotation {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.gemini {
+  --border-size: 3px;
+  --gradient: conic-gradient(from var(--rotation) at 52% 49% in oklab, oklch(0.63 0.2 251.22) 27%, oklch(0.67 0.21 25.81) 33%, oklch(0.9 0.19 93.93) 41%, oklch(0.79 0.25 150.49) 49%, oklch(0.63 0.2 251.22) 65%, oklch(0.72 0.21 150.89) 93%, oklch(0.63 0.2 251.22));
+  animation: rotate 4s infinite linear;
+  animation-play-state: paused;
+  border-radius: 4rem;
+  background: none;
+  position: relative;
+  padding: 0;
+  width: 100%;
+}
+
+.gemini::after {
+  content: '';
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--gradient);
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: -1;
+  animation: rotate 4s infinite linear;
+  animation-play-state: paused;
+  filter: blur(20px);
+  border-radius: inherit;
+  opacity: 0.3;
+  transition: opacity 0.5s ease;
+}
+
+.gemini .inner {
+  background: #09090b;
+  position: relative;
+  z-index: 2;
+  border-radius: inherit;
+  width: 100%;
+}
+
+.gemini .border-effect {
+  position: absolute;
+  inset: calc(var(--border-size) * -1);
+  mask: linear-gradient(white 0 0);
+  -webkit-mask: linear-gradient(white 0 0);
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.gemini .border-effect::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: var(--gradient);
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: -1;
+  filter: blur(5px);
+  animation: rotate 4s infinite linear;
+  animation-play-state: paused;
+  opacity: 0.5;
+  transition: opacity 0.5s ease;
+}
+
+/* Interacting State / Searching */
+.gemini:focus-within,
+.gemini[data-active="true"] {
+  animation-play-state: running;
+}
+
+.gemini:focus-within::after,
+.gemini[data-active="true"]::after {
+  animation-play-state: running;
+  opacity: 0.8;
+}
+
+.gemini:focus-within .border-effect::after,
+.gemini[data-active="true"] .border-effect::after {
+  animation-play-state: running;
+  opacity: 1;
+}
+
+@keyframes rotate {
+  to {
+    --rotation: 360deg;
+  }
+}
+
+/* ========================================
+   GEMINI BUTTON EFFECT (Ask AI)
+   Same rainbow gradient as search bar
+   ======================================== */
+.gemini-btn {
+  --border-size: 2px;
+  --gradient: conic-gradient(from var(--rotation) at 52% 49% in oklab, oklch(0.63 0.2 251.22) 27%, oklch(0.67 0.21 25.81) 33%, oklch(0.9 0.19 93.93) 41%, oklch(0.79 0.25 150.49) 49%, oklch(0.63 0.2 251.22) 65%, oklch(0.72 0.21 150.89) 93%, oklch(0.63 0.2 251.22));
+  position: relative;
+  border-radius: 0.75rem;
+  padding: 0;
+  background: none;
+  isolation: isolate;
+}
+
+/* Inner content background */
+.gemini-btn .gemini-btn-inner {
+  position: relative;
+  z-index: 2;
+  border-radius: inherit;
+  background: #09090b;
+}
+
+/* Rainbow border (hidden by default) */
+.gemini-btn::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--border-size) * -1);
+  border-radius: inherit;
+  background: var(--gradient);
+  animation: rotate 4s infinite linear;
+  animation-play-state: paused;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 0;
+}
+
+/* Glow behind (hidden by default) */
+.gemini-btn::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  background: var(--gradient);
+  animation: rotate 4s infinite linear;
+  animation-play-state: paused;
+  filter: blur(12px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: -1;
+}
+
+/* Active state: show rainbow */
+.gemini-btn[data-active="true"]::before {
+  animation-play-state: running;
+  opacity: 1;
+}
+
+.gemini-btn[data-active="true"]::after {
+  animation-play-state: running;
+  opacity: 0.5;
+}
+
+/* ========================================
+   HEADER PANEL SYSTEM
+   Shared design tokens for all 3 header
+   dropdown menus: Search · Notifications · Settings
+   Change here → updates all three at once.
+   ======================================== */
+
+/* ── Design tokens ───────────────────────────── */
+:root {
+  /* Panel shell */
+  --hp-bg:             #09090b;
+  --hp-border:         rgba(255,255,255,0.08);
+  --hp-shadow:         0 32px 80px rgba(0,0,0,0.7), 0 8px 24px rgba(0,0,0,0.5);
+  --hp-radius-desktop: 28px;
+  --hp-radius-mobile:  32px;
+  --hp-width-desktop:  400px;
+
+  /* Header row */
+  --hp-header-label-size:  11px;
+  --hp-header-label-track: 0.2em;
+  --hp-header-label-color: rgba(255,255,255,0.3);
+
+  /* Buttons */
+  --hp-btn-bg:       rgba(255,255,255,0.05);
+  --hp-btn-hover-bg: rgba(255,255,255,0.10);
+  --hp-btn-size:     36px;
+
+  /* List items */
+  --hp-item-hover:  rgba(255,255,255,0.08);
+  --hp-item-active: rgba(255,255,255,0.10);
+
+  /* Backdrops */
+  --hp-backdrop-portrait:  rgba(0,0,0,0.40);
+  --hp-backdrop-landscape: rgba(0,0,0,0.60);
+
+  /* Accent */
+  --hp-accent: #e50914;
+}
+
+/* ── Panel shell ─────────────────────────────── */
+.hp-panel {
+  background: var(--hp-bg);
+  border: 1px solid var(--hp-border);
+  box-shadow: var(--hp-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hp-panel--desktop {
+  border: none !important;
+  border-top-left-radius: 24px !important;
+  border-top-right-radius: 24px !important;
+  border-bottom-left-radius: 12px !important;
+  border-bottom-right-radius: 12px !important;
+  min-height: 200px;
+  max-height: 70vh;
+  position: relative;
+  background-color: #000000 !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
+}
+
+/* Custom Dissolving Border System on desktop panels */
+.hp-panel--desktop::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  z-index: 50;
+  pointer-events: none;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  border-top: 2px solid rgba(255,255,255,0.12);
+  border-left: 1.5px solid rgba(255,255,255,0.12);
+  border-right: 1.5px solid rgba(255,255,255,0.12);
+}
+
+.hp-panel--desktop::after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: 
+    linear-gradient(to bottom, rgba(255,255,255,0.12) 0%, transparent 40%) left/1.5px 100% no-repeat,
+    linear-gradient(to bottom, rgba(255,255,255,0.12) 0%, transparent 40%) right/1.5px 100% no-repeat;
+}
+
+/* Settings panel is taller */
+.hp-panel--desktop.hp-panel--settings {
+  min-height: 460px;
+  max-height: 580px;
+}
+
+/* Notifications panel height */
+.hp-panel--desktop.hp-panel--notifications {
+  min-height: 420px;
+  max-height: 540px;
+}
+
+/* Search panel height — slightly shorter than notifications */
+.hp-panel--desktop.hp-panel--search {
+  min-height: 360px;
+  max-height: 65vh;
+}
+
+/* Mobile portrait — bottom sheet */
+.hp-panel--portrait {
+  height: 100%;
+  width: 100%;
+  border-radius: var(--hp-radius-mobile) var(--hp-radius-mobile) 0 0;
+}
+
+/* Mobile landscape — centered dialog */
+.hp-panel--landscape {
+  width: 100%;
+  max-width: 42rem;
+  max-height: 90vh;
+  border-radius: 1.5rem;
+}
+
+/* ── Trigger button ──────────────────────────── */
+.hp-trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background: var(--hp-btn-bg);
+  color: rgba(255,255,255,0.6);
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+  height: 36px;
+  width: 36px;
+}
+
+@media (min-width: 768px) {
+  .hp-trigger { height: 44px; width: 44px; }
+}
+
+.hp-trigger:hover  { background: var(--hp-btn-hover-bg); color: #fff; }
+.hp-trigger:active { transform: scale(0.9); }
+
+.hp-trigger.is-open {
+  background: var(--hp-btn-hover-bg);
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.10);
+  color: #fff;
+}
+
+/* ── Panel header row ────────────────────────── */
+.hp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 20px 20px 16px;
+}
+
+.hp-header--portrait { padding: 32px 24px 16px; }
+
+.hp-header-label {
+  font-size: var(--hp-header-label-size);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: var(--hp-header-label-track);
+  color: var(--hp-header-label-color);
+}
+
+/* ── Icon buttons inside the panel ──────────── */
+.hp-icon-btn {
+  width: var(--hp-btn-size);
+  height: var(--hp-btn-size);
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hp-btn-bg);
+  color: rgba(255,255,255,0.3);
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.hp-icon-btn:hover { background: var(--hp-btn-hover-bg); color: #fff; }
+
+/* ── List item row ───────────────────────────── */
+.hp-list-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.hp-list-item:hover  { background: var(--hp-item-hover); }
+.hp-list-item:active { background: var(--hp-item-active); transform: scale(0.98); }
+
+/* ── Badge chips ─────────────────────────────── */
+.hp-badge {
+  padding: 2px 12px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.10);
+  color: rgba(255,255,255,0.70);
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.hp-badge--accent {
+  background: rgba(229,9,20,0.10);
+  color: rgba(239,68,68,0.80);
+  border: 1px solid rgba(229,9,20,0.20);
+}
+
+/* ── Scrollable body ─────────────────────────── */
+.hp-body {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.hp-body::-webkit-scrollbar { display: none; }
+
+/* ── Section group label ─────────────────────── */
+.hp-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: rgba(255,255,255,0.30);
+  padding-left: 8px;
+  margin-bottom: 8px;
+}
+
+/* ── Thin divider ────────────────────────────── */
+.hp-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.05);
+}
+
+/* ── Squircle Floating Panel (Apple Curved Highlight Container) ──────────── */
+.squircle-floating-panel {
+  position: relative;
+  background-color: #000000 !important;
+  border-top-left-radius: 24px !important;
+  border-top-right-radius: 24px !important;
+  border-bottom-left-radius: 12px !important;
+  border-bottom-right-radius: 12px !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
+  overflow: hidden;
+  border: none !important;
+}
+
+.squircle-floating-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  z-index: 50;
+  pointer-events: none;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  border-top: 2px solid rgba(255,255,255,0.12);
+  border-left: 1.5px solid rgba(255,255,255,0.12);
+  border-right: 1.5px solid rgba(255,255,255,0.12);
+}
+
+.squircle-floating-panel::after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: 
+    linear-gradient(to bottom, rgba(255,255,255,0.12) 0%, transparent 40%) left/1.5px 100% no-repeat,
+    linear-gradient(to bottom, rgba(255,255,255,0.12) 0%, transparent 40%) right/1.5px 100% no-repeat;
+}
+
+/* ── Premium Dissolving Card Border & Hover Outline ────────────────────── */
+.dissolving-card-border {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 30;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* On hover (supports standard .group, .group/card, or self-hover) */
+:is(.group:hover, .group\/card:hover) .dissolving-card-border {
+  border: none;
+}
+
+:is(.group:hover, .group\/card:hover) .dissolving-card-border::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 24px;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-left: 1.2px solid rgba(255, 255, 255, 0.45);
+  border-right: 1.2px solid rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+:is(.group:hover, .group\/card:hover) .dissolving-card-border::after {
+  content: "";
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  background: 
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.45) 0%, transparent 60%) left/1.2px 100% no-repeat,
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.45) 0%, transparent 60%) right/1.2px 100% no-repeat;
+}
+
+/* ========================================
+   ANDROID TV & SPATIAL NAVIGATION STYLES
+   ======================================== */
+
+/* Glowing Red Focus ring for TV D-Pad navigation */
+*:focus:not(input):not(textarea),
+*:focus-visible:not(input):not(textarea) {
+  outline: 3px solid #E50914 !important;
+  outline-offset: 3px !important;
+}
+
+/* Input focus ring without scale shifting */
+input:focus,
+textarea:focus {
+  outline: 2px solid #E50914 !important;
+  outline-offset: 1px !important;
+}
+
+/* Scale interactive nodes on focus */
+button:focus,
+a:focus,
+[tabindex="0"]:focus {
+  transform: scale(1.04);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Card zoom on remote control selection */
+.group\/card:focus,
+.group\/card[tabindex="0"]:focus {
+  transform: scale(1.06) !important;
+  z-index: 50;
+}
+
+/* TV performance overrides - disable heavy blurs */
+.is-tv *,
+.is-tv ::before,
+.is-tv ::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* TV Safe-zone padding to counter overscan cropping */
+.is-tv .content-container {
+  padding-left: 6vw !important;
+  padding-right: 6vw !important;
+  padding-top: 4vh !important;
+  padding-bottom: 4vh !important;
+}

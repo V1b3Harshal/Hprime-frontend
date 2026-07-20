@@ -1,0 +1,238 @@
+import axios, { AxiosAdapter, AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import { supabase } from '@/lib/supabase';
+import { getFingerprintSync, initFingerprint } from '@/lib/fingerprint';
+
+// Pre-warm fingerprint on module load (client-side only)
+if (typeof window !== 'undefined') {
+    initFingerprint()
+}
+
+declare module 'axios' {
+    export interface InternalAxiosRequestConfig {
+        _skipCache?: boolean;
+    }
+}
+
+// --- SIMPLE IN-MEMORY TTL CACHE (Client-side only) ---
+const cache = new Map<string, { data: unknown; expiry: number }>();
+const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+
+function getCacheKey(config: InternalAxiosRequestConfig): string {
+    return `${config.baseURL}${config.url}${JSON.stringify(config.params || {})}`;
+}
+
+function tryReadCache(config: InternalAxiosRequestConfig): unknown | undefined {
+    const cached = cache.get(getCacheKey(config));
+    if (cached && cached.expiry > Date.now()) {
+        return cached.data;
+    }
+    if (cached) cache.delete(getCacheKey(config));
+    return undefined;
+}
+
+function writeCache(config: InternalAxiosRequestConfig, data: unknown) {
+    const method = config.method?.toLowerCase();
+    if (method === 'get' && !config._skipCache) {
+        cache.set(getCacheKey(config), {
+            data,
+            expiry: Date.now() + CACHE_TTL
+        });
+    }
+}
+
+// Create Axios instance for the main backend
+export const api = axios.create({
+    baseURL: process.env.NEXT_PUBLIC_API_URL,
+    timeout: 60000,
+});
+
+// --- CACHE ADAPTER: intercepts request & returns cached GETs instantly ---
+// In Axios 1.7+, `defaults.adapter` is an array of names (e.g. ['xhr','http','fetch']),
+// NOT a callable function. We must resolve it via axios.getAdapter() first.
+const resolvedAdapter: AxiosAdapter = axios.getAdapter(api.defaults.adapter as string | string[]);
+
+api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
+    const method = config.method?.toLowerCase();
+    const url = config.url || '';
+
+    const isCacheable = method === 'get' &&
+        !url.includes('/v1/admin') &&
+        !url.includes('/v1/user/session') &&
+        !url.includes('/v1/user/profile') &&
+        !url.includes('/watch-sessions');
+
+    if (isCacheable && !config._skipCache) {
+        const cached = tryReadCache(config);
+        if (cached !== undefined) {
+            // Return synthetic AxiosResponse
+            return {
+                data: cached,
+                status: 200,
+                statusText: 'OK (cached)',
+                headers: {},
+                config,
+                request: undefined,
+            } as AxiosResponse;
+        }
+    }
+
+    // Fall through to the real, resolved adapter function
+    const response = await resolvedAdapter(config);
+    writeCache(config, response.data);
+    return response;
+};
+
+        // Request interceptor: Smart Routing
+        api.interceptors.request.use(
+            async (config: InternalAxiosRequestConfig) => {
+                const url = config.url || '';
+
+                // --- 1. LOCAL API ROUTING (Next.js server-side routes) ---
+                if (url.startsWith('/api/')) {
+                    config.baseURL = '';
+                    return config;
+                }
+
+                // --- 2. SEARCH SECURE PROXY ROUTING ---
+                if (url.includes('/search/agent')) {
+                    config.baseURL = '';
+                    config.url = '/api/proxy/search';
+                    return config;
+                }
+
+        if (url.includes('/search/multi')) {
+            config.baseURL = '';
+            config.url = '/api/search/multi';
+            return config;
+        }
+
+        // Keep /suggest on the Search Worker (autocomplete/suggestions only)
+        // NOTE: /trending is intentionally excluded here — it must route to the
+        // Content Worker below. Routing it to the Search Worker causes a 404.
+        if (url.includes('/suggest')) {
+            if (process.env.NEXT_PUBLIC_SEARCH_WORKER_URL) {
+                config.baseURL = process.env.NEXT_PUBLIC_SEARCH_WORKER_URL;
+                return config;
+            }
+        }
+
+        // --- 2. CONTENT WORKER ROUTING (GET Only) ---
+        const method = config.method?.toLowerCase();
+        if (method === 'get' && (
+            url.includes('/movies/') ||
+            url.includes('/tv-series/') ||
+            url.includes('/discover') ||
+            url.includes('/trakt/') ||
+            url.includes('/trending/') ||
+            url.startsWith('/movie/') ||
+            url.startsWith('/tv/') ||
+            url.includes('/movie/') ||
+            url.includes('/tv/')
+        )) {
+            const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL;
+            if (WORKER_URL) {
+                let workerPath = url;
+                if (url.includes('/movies/')) {
+                    workerPath = url.replace('/movies/', '/movie/');
+                } else if (url.includes('/tv-series/')) {
+                    workerPath = url.replace('/tv-series/', '/tv/');
+                }
+
+                try {
+                    const { data: { session } } = await supabase.auth.getSession();
+                    const user = session?.user;
+                    if (user?.user_metadata?.role === 'admin' || user?.app_metadata?.role === 'admin') {
+                        config.baseURL = '';
+                        config.url = `/api/proxy/content`;
+                        config.params = { path: workerPath };
+                        delete config.headers.Authorization;
+                        return config;
+                    }
+                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                } catch (e) { }
+
+                config.baseURL = WORKER_URL;
+                config.url = workerPath;
+                delete config.headers.Authorization;
+                return config;
+            }
+        }
+
+        // --- 3. BACKEND ROUTING (Default) ---
+        try {
+            const token = await getValidToken();
+            if (token) {
+                config.headers.Authorization = `Bearer ${token}`;
+            }
+            const fp = getFingerprintSync();
+            if (fp) {
+                config.headers['x-fingerprint'] = fp;
+            }
+        } catch (e) {
+            console.error('[API] Auth session fetch failed:', e);
+        }
+
+        return config;
+    },
+    (error: AxiosError) => Promise.reject(error)
+);
+
+// Singleton promise for session fetching
+let sessionPromise: Promise<string | null> | null = null;
+
+async function getValidToken() {
+    if (sessionPromise) return sessionPromise;
+
+    sessionPromise = (async () => {
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            return session?.access_token || null;
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (e) {
+            return null;
+        } finally {
+            setTimeout(() => { sessionPromise = null; }, 1000);
+        }
+    })();
+
+    return sessionPromise;
+}
+
+
+let isRedirecting = false;
+api.interceptors.response.use(
+    (response: AxiosResponse) => {
+        // No-op: cache write is now handled by adapter
+        return response;
+    },
+    (error: unknown) => {
+        const axiosError = error as AxiosError;
+        const isLogoutRequest = axiosError.config?.url?.includes('/v1/auth/logout');
+
+        if (axiosError.response?.status === 401 && !isLogoutRequest) {
+            console.warn('[API] Received 401 Unauthorized from backend endpoint:', axiosError.config?.url)
+        }
+
+        const isBanned = axiosError.response?.status === 403 && (axiosError.response?.data as Record<string, unknown>)?.code === 'ACCOUNT_BANNED';
+        const isUnverified = axiosError.response?.status === 403 && 
+            ((axiosError.response?.data as Record<string, unknown>)?.error as Record<string, unknown>)?.code === 'EMAIL_NOT_VERIFIED';
+
+        if (isBanned) {
+            if (typeof window !== 'undefined' && !isRedirecting) {
+                isRedirecting = true;
+                window.location.href = '/banned';
+            }
+        } else if (isUnverified) {
+            if (typeof window !== 'undefined' && !isRedirecting) {
+                isRedirecting = true;
+                if (!window.location.pathname.startsWith('/login')) {
+                    window.location.href = '/login?error=email_not_verified';
+                } else {
+                    isRedirecting = false;
+                }
+            }
+        }
+
+        return Promise.reject(error);
+    }
+);
