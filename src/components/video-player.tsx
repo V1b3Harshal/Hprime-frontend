@@ -581,9 +581,6 @@ export function VideoPlayer({
                     }
                 }).catch(() => {});
             }
-            requestAnimationFrame(() => {
-                window.focus();
-            });
         };
 
         window.addEventListener('blur', handleBlur);
@@ -902,7 +899,7 @@ export function VideoPlayer({
                 mozallowfullscreen="true"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; web-share; fullscreen *"
                 loading="eager"
-                referrerPolicy="origin"
+                referrerPolicy="no-referrer-when-downgrade"
             />
         </div>
     )
