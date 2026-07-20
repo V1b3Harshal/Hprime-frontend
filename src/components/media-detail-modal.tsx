@@ -384,17 +384,22 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         }
     }, [isPlaying, playingEpisode, media])
 
-    // Escape listener to exit playback when active
+    // Escape listener to exit playback or close modal
     useEffect(() => {
+        if (!isOpen) return
         const isPlayingMedia = isPlaying || !!playingEpisode
         const handleEsc = (e: KeyboardEvent) => {
-            if (e.key === "Escape" && isPlayingMedia) {
-                handleClosePlayer()
+            if (e.key === "Escape") {
+                if (isPlayingMedia) {
+                    handleClosePlayer()
+                } else {
+                    onClose()
+                }
             }
         }
         window.addEventListener("keydown", handleEsc)
         return () => window.removeEventListener("keydown", handleEsc)
-    }, [isPlaying, playingEpisode])
+    }, [isOpen, isPlaying, playingEpisode, onClose])
 
     // Override parent container bottom transparency mask while video is playing
     useEffect(() => {

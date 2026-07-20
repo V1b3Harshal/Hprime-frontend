@@ -1011,32 +1011,36 @@ img {
    ANDROID TV & SPATIAL NAVIGATION STYLES
    ======================================== */
 
-/* Glowing Red Focus ring for TV D-Pad navigation */
-*:focus:not(input):not(textarea),
-*:focus-visible:not(input):not(textarea) {
-  outline: 3px solid #E50914 !important;
-  outline-offset: 3px !important;
+/* Accessibility & Focus states - Hide outline on mouse clicks, show clean focus ring on keyboard/D-Pad navigation */
+*:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
-/* Input focus ring without scale shifting */
-input:focus,
-textarea:focus {
+*:focus-visible:not(input):not(textarea) {
+  outline: 2px solid #E50914 !important;
+  outline-offset: 2px !important;
+  border-radius: 8px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
   outline: 2px solid #E50914 !important;
   outline-offset: 1px !important;
 }
 
-/* Scale interactive nodes on focus */
-button:focus,
-a:focus,
-[tabindex="0"]:focus {
-  transform: scale(1.04);
+/* Scale interactive nodes only on keyboard focus-visible */
+button:focus-visible,
+a:focus-visible,
+[tabindex="0"]:focus-visible {
+  transform: scale(1.03);
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Card zoom on remote control selection */
-.group\/card:focus,
-.group\/card[tabindex="0"]:focus {
-  transform: scale(1.06) !important;
+.group\/card:focus-visible,
+.group\/card[tabindex="0"]:focus-visible {
+  transform: scale(1.05) !important;
   z-index: 50;
 }
 
