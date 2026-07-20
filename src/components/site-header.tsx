@@ -68,7 +68,7 @@ export function SiteHeader() {
                                             className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:scale-105 active:scale-95 h-9 w-9 md:h-11 md:w-11 p-0 flex items-center justify-center cursor-pointer border-none"
                                         >
                                             <Link
-                                                href={`${process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:5173"}/analytics`}
+                                                href={`${import.meta.env.VITE_ADMIN_URL || "http://localhost:5174"}/intelligence`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 title="Analytics Dashboard"
@@ -83,7 +83,7 @@ export function SiteHeader() {
                                             className="bg-red-600 hover:bg-red-700 text-white shadow-lg hover:scale-105 active:scale-95 h-9 w-9 md:h-11 md:w-11 p-0 flex items-center justify-center cursor-pointer border-none"
                                         >
                                             <Link
-                                                href={process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:5173"}
+                                                href={import.meta.env.VITE_ADMIN_URL || "http://localhost:5174"}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 title="Admin Console"
